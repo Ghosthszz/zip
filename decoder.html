@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#102a32">
+<title>Leitor WhatsApp Offline</title>
+<style>
+:root{color-scheme:dark;--bg:#0b141a;--panel:#17232b;--panel2:#202c33;--accent:#25d366;--muted:#a9bac1;--line:#354650}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#193b43 0,transparent 58%),var(--bg);color:#e9edef;font:15px/1.55 system-ui,Arial,sans-serif}
+header{padding:36px 20px 30px;background:linear-gradient(135deg,#102a32,#123a3c);border-bottom:1px solid var(--line)}.hero{max-width:980px;margin:auto}h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.03em;margin:0 0 7px}header p{max-width:680px;margin:0;color:#c0d0d5}
+main{max-width:980px;margin:24px auto;padding:0 16px}.panel{background:linear-gradient(145deg,#17232b,#141f26);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 12px 30px #0002}
+.section-title{font-size:17px;margin:0 0 4px}.section-copy{margin:0 0 16px;color:var(--muted);font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.pick,button,select,input{font:inherit;color:inherit;background:var(--panel2);border:1px solid #52636c;border-radius:10px;padding:11px 14px}
+.pick,button{cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.pick{display:inline-flex;align-items:center;justify-content:center}.pick:hover,button:hover{background:#2b3c44;border-color:#78909a}.pick:active,button:active{transform:translateY(1px)}.pick.primary{background:#087f5b;border-color:#15946d}.pick.primary:hover{background:#09916a}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#status{margin-top:15px;padding:12px 14px;border:1px solid #263941;border-radius:10px;background:#101d23;color:#c7d8dc;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.hint{color:var(--muted);font-size:13px;margin:12px 0 0}.progress{margin-top:12px}.progress-meta{display:flex;justify-content:space-between;gap:12px;color:#c7d8dc;font-size:12px;margin-bottom:6px}.progress-meta span:last-child{font-variant-numeric:tabular-nums;color:#8fe1c0;font-weight:700}.progress-track{height:7px;background:#293941;border-radius:8px;overflow:hidden}.progress>div>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#19b978,var(--accent));border-radius:8px;transition:width .18s}
+.quick{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.quick-title{font-size:14px;font-weight:700;margin:0 0 9px}.zip-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.zip-option{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;background:#1b2b32}.zip-option .zip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zip-empty{color:var(--muted);font-size:13px;margin:0}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}.toolbar input{flex:1;min-width:160px}.toolbar select{min-width:135px}
+#conversation{display:flex;flex-direction:column;gap:9px;margin-top:15px}.day{align-self:center;background:#263941;padding:5px 12px;border-radius:8px;font-size:12px;color:#d2e0e4}
+.msg{max-width:96%;width:max-content;min-width:130px;background:#202c33;padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#075e54}.msg.system{align-self:center;max-width:100%;background:#263941}
+.meta{display:flex;justify-content:space-between;gap:16px;color:#b8d5cc;font-size:12px;margin-bottom:4px}.sender{font-weight:700;color:#8fe1c0}.body{white-space:pre-wrap}.media{display:block;max-width:100%;max-height:420px;margin-top:8px;border-radius:8px}audio{width:min(340px,100%);margin-top:8px}.attachment{display:inline-block;margin-top:8px;padding:8px;background:#0002;border-radius:7px;color:#d5f6e8}.count{color:var(--muted);font-size:12px;align-self:center}.empty{text-align:center;color:var(--muted);padding:30px 10px}
+@media(max-width:520px){header{padding:27px 17px 23px}.panel{padding:15px}.actions>*{flex:1;text-align:center}.toolbar>*{width:100%}.msg{max-width:99%}}
+</style>
+</head>
+<body>
+<header><div class="hero"><h1>Leitor de conversas WhatsApp</h1><p>Explore conversas e mídias de uma exportação do WhatsApp. Seus arquivos são processados localmente e não são enviados para a internet.</p></div></header>
+<main>
+<section class="panel">
+ <h2 class="section-title">Abrir uma conversa</h2>
+ <p class="section-copy">Selecione uma exportação ZIP ou abra um arquivo TXT extraído.</p>
+ <div class="actions">
+  <label class="pick primary" for="zipFile">📦 Selecionar ZIP</label>
+  <input id="zipFile" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+  <label class="pick" for="folderInput">📁 Buscar ZIPs em uma pasta</label>
+  <input id="folderInput" type="file" webkitdirectory directory multiple>
+  <label class="pick" for="txtFile">📄 Abrir TXT separado</label>
+  <input id="txtFile" type="file" accept=".txt,text/plain">
+  <button id="clear" type="button">Limpar</button>
+ </div>
+ <div id="status" role="status" aria-live="polite">Escolha o ZIP exportado pelo WhatsApp. Se houver vários TXT, você poderá selecionar a conversa.</div>
+ <div class="progress" id="progress" hidden>
+  <div class="progress-meta"><span id="progressLabel">Preparando arquivo…</span><span id="progressPct">0%</span></div>
+  <div class="progress-track" role="progressbar" aria-label="Progresso de leitura do arquivo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+ </div>
+ <div class="quick" id="quickZips" hidden>
+  <h3 class="quick-title" id="quickTitle">ZIPs encontrados</h3>
+  <div class="zip-list" id="zipList"></div>
+ </div>
+ <div id="chooser" hidden style="margin-top:12px">
+  <label for="txtChoice">Foram encontrados vários TXT. Escolha um:</label>
+  <select id="txtChoice" style="width:100%;margin-top:7px"></select>
+  <button id="loadTxt" style="margin-top:8px;width:100%">Abrir conversa selecionada</button>
+ </div>
+ <p class="hint">Funciona offline. Não envia arquivos para a internet. ZIP sem senha, método ZIP comum (Stored/Deflate); ZIP64 e arquivos criptografados não são suportados. Se o navegador não conseguir ler o ZIP, extraia-o no gerenciador de arquivos e use “Abrir TXT separado”.</p>
+</section>
+<section class="panel" id="viewer" hidden>
+ <div class="toolbar">
+  <input id="search" type="search" placeholder="Buscar nas mensagens…">
+  <select id="personFilter"><option value="">Todas as pessoas</option></select>
+  <select id="sort"><option value="asc">Mais antigas primeiro</option><option value="desc">Mais recentes primeiro</option></select>
+  <span class="count" id="count"></span>
+ </div>
+ <div id="conversation"></div>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+let entries=new Map(),messages=[],urls=[];
+const decoder=new TextDecoder('utf-8');
+function say(message,error){$('status').textContent=message;$('status').style.color=error?'#ffbf9b':'#c7d8dc'}
+function progress(on,pct,label){const value=Math.max(0,Math.min(100,pct||0));$('progress').hidden=!on;$('bar').style.width=value+'%';$('progressPct').textContent=value+'%';$('progress').querySelector('[role="progressbar"]').setAttribute('aria-valuenow',value);if(label)$('progressLabel').textContent=label}
+function clearUrls(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
+function basename(s){return s.split('/').pop().replace(/[\u200e\u200f\u202a-\u202e]/g,'').trim()}
+function eocd(bytes){let start=Math.max(0,bytes.length-65557);for(let i=bytes.length-22;i>=start;i--)if(bytes[i]===80&&bytes[i+1]===75&&bytes[i+2]===5&&bytes[i+3]===6)return i;throw Error('Não encontrei a estrutura ZIP. Confirme se o arquivo selecionado realmente termina em .zip.')}
+function readFileBuffer(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onprogress=event=>{if(event.lengthComputable)progress(true,Math.round(event.loaded/event.total*35),'Lendo arquivo ZIP…')};
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(Error('O navegador não conseguiu ler o arquivo selecionado.'));
+  reader.onabort=()=>reject(Error('A leitura do arquivo foi cancelada.'));
+  reader.readAsArrayBuffer(file);
+ });
+}
+async function readZip(file){
+ const buf=await readFileBuffer(file),b=new Uint8Array(buf),v=new DataView(buf),end=eocd(b);
+ const total=v.getUint16(end+10,true),cd=v.getUint32(end+16,true);
+ if(total===65535||cd===4294967295)throw Error('Este ZIP usa ZIP64, que ainda não é suportado.');
+ let p=cd,compressed=[];
+ for(let i=0;i<total;i++){
+  if(p+46>b.length||v.getUint32(p,true)!==0x02014b50)throw Error('Diretório interno do ZIP inválido.');
+  const flags=v.getUint16(p+8,true),method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),el=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);
+  const name=decoder.decode(b.slice(p+46,p+46+nl));
+  if(flags&1)throw Error('O ZIP está protegido por senha. Exporte/compacte novamente sem senha.');
+  if(!name.endsWith('/')){
+   if(v.getUint32(off,true)!==0x04034b50)throw Error('Cabeçalho inválido no item '+name);
+   const localName=v.getUint16(off+26,true),localExtra=v.getUint16(off+28,true),start=off+30+localName+localExtra;
+   if(start+size>b.length)throw Error('Arquivo incompleto dentro do ZIP: '+name);
+   compressed.push({name,method,data:b.slice(start,start+size)});
+  }
+  p+=46+nl+el+cl;progress(true,35+Math.round((i+1)/total*10),'Lendo índice do ZIP…');
+ }
+ const out=new Map();let done=0;
+ for(let i=0;i<compressed.length;i++){
+  const item=compressed[i];
+  let data;
+  if(item.method===0)data=item.data;
+  else if(item.method===8){
+   if(!('DecompressionStream' in window))throw Error('Seu navegador não oferece descompactação ZIP Deflate. Atualize o Chrome ou extraia o ZIP no gerenciador de arquivos e abra o TXT separado.');
+   try{
+    const ds=new DecompressionStream('deflate-raw');
+    data=new Uint8Array(await new Response(new Blob([item.data]).stream().pipeThrough(ds)).arrayBuffer());
+   }catch(err){throw Error('Falha ao descompactar "'+item.name+'". Atualize o Chrome ou extraia o ZIP no gerenciador de arquivos. Detalhe: '+err.message)}
+  }else{progress(true,45+Math.round((i+1)/compressed.length*55),'Descompactando arquivos…');continue}
+  out.set(item.name,data);done++;progress(true,45+Math.round((i+1)/compressed.length*55),'Descompactando arquivos…');
+ }
+ return out;
+}
+function parseDate(date,time){
+ const m=(date+' '+time).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?:\s*([ap]m))?$/i);
+ if(!m)return null;let h=+m[4];if(m[6])h=h%12+(m[6].toLowerCase()==='pm'?12:0);
+ const d=new Date(+m[3],+m[2]-1,+m[1],h,+m[5]);return Number.isNaN(d.getTime())?null:d;
+}
+function parseChat(txt){
+ const result=[],lines=txt.replace(/^\uFEFF/,'').replace(/\r/g,'').split('\n');
+ const re=/^(\d{1,2}\/\d{1,2}\/\d{4}),?\s+(\d{1,2}:\d{2}(?:\s*[ap]m)?)\s+-\s+(.*)$/i;
+ for(const line of lines){
+  const m=line.match(re);
+  if(m){const date=parseDate(m[1],m[2]);if(!date)continue;const rest=m[3],idx=rest.indexOf(': ');let sender='',body=rest;
+   if(idx>0&&idx<120){sender=rest.slice(0,idx);body=rest.slice(idx+2)}
+   result.push({date,sender,body});
+  }else if(result.length&&line.trim())result[result.length-1].body+='\n'+line;
+ }
+ return result.sort((a,b)=>a.date-b.date);
+}
+function findFile(body){
+ const match=body.match(/([\w .()[\]-]+\.(?:jpe?g|png|gif|webp|mp4|mov|3gp|mkv|opus|ogg|mp3|m4a|wav|pdf|docx?|xlsx?|zip))/i);
+ if(!match)return null;const wanted=basename(match[1]);
+ for(const [name,data] of entries)if(basename(name)===wanted)return{name,data};
+ return null;
+}
+function mime(name){const x=name.split('.').pop().toLowerCase();return({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',mov:'video/quicktime','3gp':'video/3gpp',mkv:'video/x-matroska',opus:'audio/ogg; codecs=opus',ogg:'audio/ogg',mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',pdf:'application/pdf'})[x]||'application/octet-stream'}
+function objectUrl(data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);return u}
+function loadText(name,bytes){
+ const txt=decoder.decode(bytes);messages=parseChat(txt);
+ if(!messages.length)throw Error('TXT aberto, mas não encontrei mensagens no padrão de data/hora do WhatsApp.');
+ $('personFilter').innerHTML='<option value="">Todas as pessoas</option>';
+ [...new Set(messages.map(m=>m.sender).filter(Boolean))].sort().forEach(person=>{const o=document.createElement('option');o.value=person;o.textContent=person;$('personFilter').append(o)});
+ $('search').value='';$('sort').value='asc';$('viewer').hidden=false;
+ say('Conversa carregada: '+name+'\n'+messages.length+' mensagens identificadas.');render();
+}
+function render(){
+ const query=$('search').value.toLocaleLowerCase(),person=$('personFilter').value;
+ let list=messages.filter(m=>(!person||m.sender===person)&&(!query||(m.sender+' '+m.body).toLocaleLowerCase().includes(query)));
+ if($('sort').value==='desc')list=list.slice().reverse();
+ $('count').textContent=list.length+' de '+messages.length+' mensagens';
+ const root=$('conversation');root.replaceChildren();let day='';
+ for(const m of list){
+  const d=m.date.toLocaleDateString('pt-BR');if(d!==day){const tag=document.createElement('div');tag.className='day';tag.textContent=d;root.append(tag);day=d}
+  const el=document.createElement('article');el.className='msg'+(m.sender==='Gustavo'?' mine':'')+(!m.sender?' system':'');
+  const meta=document.createElement('div');meta.className='meta';const who=document.createElement('span');who.className='sender';who.textContent=m.sender||'Mensagem do sistema';
+  const time=document.createElement('time');time.textContent=m.date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});meta.append(who,time);el.append(meta);
+  const body=document.createElement('div');body.className='body';body.textContent=m.body;el.append(body);
+  const file=findFile(m.body);
+  if(file){const type=mime(file.name),url=objectUrl(file.data,type);let media;
+   if(type.startsWith('image/')){media=document.createElement('img');media.alt=basename(file.name)}
+   else if(type.startsWith('video/')){media=document.createElement('video');media.controls=true}
+   else if(type.startsWith('audio/')){media=document.createElement('audio');media.controls=true}
+   if(media){media.className='media';media.src=url;el.append(media)}
+   else{const a=document.createElement('a');a.className='attachment';a.href=url;a.download=basename(file.name);a.textContent='📎 Abrir/baixar '+basename(file.name);el.append(a)}
+  }
+  root.append(el);
+ }
+ if(!list.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Nenhuma mensagem encontrada.';root.append(empty)}
+}
+$('zipFile').addEventListener('change',async function(){
+ const file=this.files&&this.files[0];if(!file){say('Nenhum arquivo foi selecionado.');return}
+ openZip(file);
+});
+$('folderInput').addEventListener('change',function(){
+ const files=Array.from(this.files||[]),rootZips=files.filter(file=>/\.zip$/i.test(file.name)&&file.webkitRelativePath.split('/').length===2);
+ const folderName=files[0]&&files[0].webkitRelativePath.split('/')[0];
+ const list=$('zipList');list.replaceChildren();$('quickZips').hidden=false;
+ $('quickTitle').textContent=rootZips.length?'ZIPs encontrados na pasta «'+folderName+'»':'Nenhum ZIP encontrado na raiz da pasta «'+(folderName||'selecionada')+'»';
+ if(!rootZips.length){const empty=document.createElement('p');empty.className='zip-empty';empty.textContent='Selecione a pasta onde está o index.html para encontrar ZIPs ao lado dele. A busca considera apenas arquivos diretamente nessa pasta.';list.append(empty);return}
+ rootZips.forEach(file=>{const button=document.createElement('button');button.type='button';button.className='zip-option';const icon=document.createElement('span');icon.textContent='📦';const name=document.createElement('span');name.className='zip-name';name.textContent=file.name;name.title=file.name;button.append(icon,name);button.addEventListener('click',()=>openZip(file));list.append(button)});
+ say('Encontrei '+rootZips.length+' ZIP'+(rootZips.length===1?'':'s')+' nessa pasta. Selecione um para abrir.');
+});
+async function openZip(file){
+ $('viewer').hidden=true;$('chooser').hidden=true;progress(true,0,'Lendo arquivo ZIP…');
+ say('Arquivo selecionado: '+file.name+'\nTamanho: '+(file.size/1024/1024).toFixed(2)+' MB\nLendo e descompactando…');
+ try{
+  entries=await readZip(file);const txts=[...entries.keys()].filter(n=>/\.txt$/i.test(n));
+  if(!txts.length)throw Error('O ZIP foi aberto, mas não contém arquivo TXT.');
+  if(txts.length>1){$('txtChoice').replaceChildren();txts.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;$('txtChoice').append(o)});$('chooser').hidden=false;say('ZIP lido! Encontrei '+txts.length+' arquivos TXT. Escolha qual conversa abrir.');}
+  else loadText(txts[0],entries.get(txts[0]));
+  progress(false,100,'Concluído');
+ }catch(err){progress(false);say('Não foi possível abrir o arquivo.\n'+err.message,true)}
+}
+$('txtFile').addEventListener('change',function(){
+ const file=this.files&&this.files[0];if(!file)return;
+ say('Lendo TXT: '+file.name+'…');const reader=new FileReader();
+ reader.onload=()=>{try{entries.clear();clearUrls();loadText(file.name,new Uint8Array(reader.result));}catch(err){say('Erro ao ler TXT: '+err.message,true)}};
+ reader.onerror=()=>say('O navegador não conseguiu ler o TXT selecionado.',true);
+ reader.readAsArrayBuffer(file);
+});
+$('loadTxt').addEventListener('click',()=>{const name=$('txtChoice').value;try{loadText(name,entries.get(name));$('chooser').hidden=true}catch(err){say(err.message,true)}});
+['search','personFilter','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('clear').addEventListener('click',()=>{clearUrls();entries.clear();messages=[];$('zipFile').value='';$('txtFile').value='';$('folderInput').value='';$('quickZips').hidden=true;$('zipList').replaceChildren();$('viewer').hidden=true;$('chooser').hidden=true;progress(false);say('Tudo limpo. Selecione um ZIP ou um TXT para começar.')});
+})();
+</script>
+</body>
+</html>
